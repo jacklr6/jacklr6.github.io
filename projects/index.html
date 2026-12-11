@@ -281,7 +281,8 @@
         .project-tags { display: flex; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; gap: 0.35rem; overflow: hidden; margin-right: 0.1rem; }
         .project-tag { padding: 0.2rem 0.5rem; color: var(--accent-bright); font-size: 0.72rem; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(165, 180, 252, 0.25); border-radius: 999px; }
         .github-link { color: var(--text-main); font-size: 0.82rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-        .github-link:hover { color: var(--accent-bright); }
+        .download-link { color: var(--text-main); font-size: 0.82rem; font-weight: 700; text-decoration: none; white-space: nowrap; padding-left: 0.4rem; }
+        .github-link:hover, .download-link:hover { color: var(--accent-bright); }
         .empty-state { grid-column: 1 / -1; padding: 3rem 1rem; color: var(--text-muted); text-align: center; border: 1px dashed rgba(156, 163, 175, 0.25); border-radius: 14px; }
         .site-footer { padding: 1.5rem 1rem 2rem; color: #6b7280; font-size: 0.8rem; text-align: center; }
         .project-modal { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 2rem 1rem; background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
@@ -309,8 +310,10 @@
         .modal-details h2.is-overflowing::after { animation: titleRightEdgeFade var(--title-scroll-duration) ease-in-out infinite; }
         .modal-description { color: #d1d5db; margin-top: -15px; }
         .modal-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; margin-left: -0.2rem; }
-        .modal-github { align-self: flex-start; margin-top: 0.6rem; color: var(--text-main); font-weight: 700; text-decoration: none; margin-left: 0.2rem; }
+        .modal-github { align-self: flex-start; margin-top: 0.6rem; color: var(--text-main); font-weight: 700; text-decoration: none; }
         .modal-github:hover { color: var(--accent-bright); }
+        .modal-download { align-self: flex-start; margin-top: 0.6rem; color: var(--text-main); font-weight: 700; text-decoration: none; }
+        .modal-download:hover { color: var(--accent-bright); }
         body.modal-open { overflow: hidden; }
         @keyframes panelReveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes titleScroll {
@@ -397,6 +400,7 @@
                 <div class="modal-tags"></div>
                 <a class="modal-github" href="" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
                 <span class="modal-github modal-github-private" hidden>Private Repo</span>
+                <a class="modal-download" href="" download hidden>Download ZIP ↓</a>
             </div>
         </div>
     </div>
@@ -418,6 +422,7 @@
             const modalTags = modal.querySelector('.modal-tags');
             const modalGithub = modal.querySelector('.modal-github');
             const modalGithubPrivate = modal.querySelector('.modal-github-private');
+            const modalDownload = modal.querySelector('.modal-download');
             const modalPrevious = modal.querySelector('.modal-arrow.previous');
             const modalNext = modal.querySelector('.modal-arrow.next');
             let modalImages = [];
@@ -454,6 +459,10 @@
             function projectImages(project) {
                 const images = Array.isArray(project.images) ? project.images : (Array.isArray(project.image) ? project.image : [project.image]);
                 return images.filter(Boolean).map(imagePath);
+            }
+
+            function downloadPath(project) {
+                return project.download ? `exported/${encodeURIComponent(project.download)}` : '';
             }
 
             function githubDetails(project) {
@@ -516,6 +525,10 @@
                 modalGithub.href = github.url || '#';
                 modalGithub.hidden = github.isPrivate || !github.url;
                 modalGithubPrivate.hidden = !github.isPrivate;
+                const download = downloadPath(project);
+                modalDownload.href = download;
+                modalDownload.download = project.download || '';
+                modalDownload.hidden = !download;
                 updateModalImage();
                 modal.classList.add('open');
                 modal.setAttribute('aria-hidden', 'false');
@@ -541,6 +554,7 @@
                     const initial = (project.title || '?').charAt(0).toUpperCase();
                     const projectTags = [...new Set([...(project.tags || []).filter((tag) => selectedTags.includes(tag)), ...(project.tags || [])])];
                     const github = githubDetails(project);
+                    const download = downloadPath(project);
                     const projectIndex = projects.indexOf(project);
                     return `<article class="project-card" tabindex="0" role="button" data-project-index="${projectIndex}" style="animation-delay: ${index * 0.06}s">
                         ${image ? `<img class="project-image" src="${image}" alt="" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">` : ''}
@@ -552,6 +566,7 @@
                             <div class="project-footer">
                                 <div class="project-tags">${projectTags.map((tag) => `<span class="project-tag">${tag}</span>`).join('')}</div>
                                 ${github.isPrivate ? '<span class="github-link">Private Repo</span>' : github.url ? `<a class="github-link" href="${github.url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : ''}
+                                ${download ? `<a class="download-link" href="${download}" download="${project.download}">Download ↓</a>` : ''}
                             </div>
                         </div>
                     </article>`;

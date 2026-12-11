@@ -293,7 +293,7 @@
             }
         }
 
-        .cursor-glow {
+        /* .cursor-glow {
             position: fixed;
             width: 300px;
             height: 300px;
@@ -311,6 +311,16 @@
 
         .cursor-glow.hidden {
             opacity: 0;
+        } */
+
+        #heat-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.4;
         }
 
         .site-footer {
@@ -386,7 +396,9 @@
     </style>
 </head>
 <body>
-    <div class="cursor-glow hidden"></div>
+    <!-- <div class="cursor-glow hidden"></div> -->
+
+  <canvas id="heat-canvas"></canvas>
 
     <nav>
         <a href="../" class="nav-brand">jackr.dev</a>
@@ -414,76 +426,76 @@
     <footer class="site-footer">© 2026 Jack Rogers | Protected by Cloudflare <img class="cloudflare-icon-image" src="icons/Cloudflare_icon.png" alt="" aria-hidden="true"></footer>
 
     <script>
-        const heroTitle = document.querySelector('#hero-title');
-        const titleText = heroTitle.textContent;
-        const totalChars = titleText.length;
+        // const heroTitle = document.querySelector('#hero-title');
+        // const titleText = heroTitle.textContent;
+        // const totalChars = titleText.length;
 
-        heroTitle.replaceChildren(...[...titleText].map((character, index) => {
-            const letter = document.createElement('span');
-            letter.className = character === ' ' ? 'magnify-space' : 'magnify-letter';
-            letter.textContent = character;
+        // heroTitle.replaceChildren(...[...titleText].map((character, index) => {
+        //     const letter = document.createElement('span');
+        //     letter.className = character === ' ' ? 'magnify-space' : 'magnify-letter';
+        //     letter.textContent = character;
 
-            const percent = totalChars > 1 ? (index / (totalChars - 1)) * 100 : 0;
-            letter.style.setProperty('--letter-bg-pos', `${percent}%`);
-            letter.style.setProperty('--title-width', `${totalChars * 100}%`);
+        //     const percent = totalChars > 1 ? (index / (totalChars - 1)) * 100 : 0;
+        //     letter.style.setProperty('--letter-bg-pos', `${percent}%`);
+        //     letter.style.setProperty('--title-width', `${totalChars * 100}%`);
 
-            return letter;
-        }));
+        //     return letter;
+        // }));
 
-        const titleLetters = [...heroTitle.querySelectorAll('.magnify-letter')];
-        heroTitle.addEventListener('pointermove', (event) => {
-            const radius = 150;
+        // const titleLetters = [...heroTitle.querySelectorAll('.magnify-letter')];
+        // heroTitle.addEventListener('pointermove', (event) => {
+        //     const radius = 150;
 
-            titleLetters.forEach((letter) => {
-                const bounds = letter.getBoundingClientRect();
-                const distance = Math.hypot(
-                    event.clientX - (bounds.left + bounds.width / 2),
-                    event.clientY - (bounds.top + bounds.height / 2)
-                );
-                const intensity = Math.max(0, 1 - distance / radius);
-                letter.style.setProperty('--letter-scale', 1 + intensity * 0.3);
-            });
-        });
+        //     titleLetters.forEach((letter) => {
+        //         const bounds = letter.getBoundingClientRect();
+        //         const distance = Math.hypot(
+        //             event.clientX - (bounds.left + bounds.width / 2),
+        //             event.clientY - (bounds.top + bounds.height / 2)
+        //         );
+        //         const intensity = Math.max(0, 1 - distance / radius);
+        //         letter.style.setProperty('--letter-scale', 1 + intensity * 0.3);
+        //     });
+        // });
 
-        heroTitle.addEventListener('pointerleave', () => {
-            titleLetters.forEach((letter) => letter.style.removeProperty('--letter-scale'));
-        });
+        // heroTitle.addEventListener('pointerleave', () => {
+        //     titleLetters.forEach((letter) => letter.style.removeProperty('--letter-scale'));
+        // });
 
-        const cursorGlow = document.querySelector('.cursor-glow');
-        let mouseX = 0;
-        let mouseY = 0;
-        let isMoving = false;
-        let moveTimeout;
+        // const cursorGlow = document.querySelector('.cursor-glow');
+        // let mouseX = 0;
+        // let mouseY = 0;
+        // let isMoving = false;
+        // let moveTimeout;
 
-        document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
+        // document.addEventListener('mousemove', (e) => {
+        //     mouseX = e.clientX;
+        //     mouseY = e.clientY;
 
-            cursorGlow.style.left = mouseX + 'px';
-            cursorGlow.style.top = mouseY + 'px';
+        //     cursorGlow.style.left = mouseX + 'px';
+        //     cursorGlow.style.top = mouseY + 'px';
 
-            if (isMoving === false) {
-                isMoving = true;
-                cursorGlow.classList.remove('hidden');
-            }
+        //     if (isMoving === false) {
+        //         isMoving = true;
+        //         cursorGlow.classList.remove('hidden');
+        //     }
 
-            clearTimeout(moveTimeout);
+        //     clearTimeout(moveTimeout);
 
-            moveTimeout = setTimeout(() => {
-                isMoving = false;
-                cursorGlow.classList.add('hidden');
-            }, 1500);
-        });
+        //     moveTimeout = setTimeout(() => {
+        //         isMoving = false;
+        //         cursorGlow.classList.add('hidden');
+        //     }, 1500);
+        // });
 
-        document.addEventListener('mouseleave', () => {
-            cursorGlow.classList.add('hidden');
-            isMoving = false;
-            clearTimeout(moveTimeout);
-        });
+        // document.addEventListener('mouseleave', () => {
+        //     cursorGlow.classList.add('hidden');
+        //     isMoving = false;
+        //     clearTimeout(moveTimeout);
+        // });
 
-        document.addEventListener('mouseenter', () => {
-            cursorGlow.classList.remove('hidden');
-        });
+        // document.addEventListener('mouseenter', () => {
+        //     cursorGlow.classList.remove('hidden');
+        // });
 
         (function() {
             const toggle = document.querySelector('.nav-toggle');
@@ -513,6 +525,173 @@
                 }
             });
         })();
+
+        // HEATMAP CANVAS
+        const canvas = document.getElementById('heat-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        const config = {
+        cellSize: 16,           // Grid cell size in px
+        reach: 190,             // Brush radius in px
+        trailLife: 1.4,         // Cooling duration in seconds
+        intensity: 1.0,         // Heat multiplier
+        showCoordinates: false,  // Toggle live x/y readout
+        chars: ' .:-=+*#%@&$#{}[]()/\\<>?!irzstxoqadmbp', // Sparse -> Dense "Code" ramp
+        hotColor: '#ffffff',    // Peak heat color
+        coolColor: '#737373',   // Cooling mid-tone color
+        signalColor: '#8b5cf6'  // Accent color directly under the pointer
+        };
+
+        let cols = 0;
+        let rows = 0;
+        let grid = [];
+        let lastTime = performance.now();
+
+        const mouse = {
+        x: -1000,
+        y: -1000,
+        prevX: -1000,
+        prevY: -1000,
+        active: false
+        };
+
+        function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.scale(dpr, dpr);
+
+        cols = Math.ceil(window.innerWidth / config.cellSize);
+        rows = Math.ceil(window.innerHeight / config.cellSize);
+
+        // Each cell stores current heat (0.0 to 1.0) and a character jitter offset
+        grid = Array.from({ length: cols * rows }, () => ({
+            heat: 0,
+            seed: Math.random()
+        }));
+        }
+
+        // Interpolate along mouse path so fast movements don't leave gaps
+        // Interpolate along mouse path so fast movements don't leave gaps
+        function injectHeat(x0, y0, x1, y1) {
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const steps = Math.max(1, Math.ceil(dist / (config.cellSize * 0.5)));
+
+        for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const px = x0 + (x1 - x0) * t;
+            const py = y0 + (y1 - y0) * t;
+
+            const minCol = Math.max(0, Math.floor((px - config.reach) / config.cellSize));
+            const maxCol = Math.min(cols - 1, Math.ceil((px + config.reach) / config.cellSize));
+            const minRow = Math.max(0, Math.floor((py - config.reach) / config.cellSize));
+            const maxRow = Math.min(rows - 1, Math.ceil((py + config.reach) / config.cellSize));
+
+            for (let r = minRow; r <= maxRow; r++) {
+            for (let c = minCol; c <= maxCol; c++) {
+                const cx = c * config.cellSize + config.cellSize / 2;
+                const cy = r * config.cellSize + config.cellSize / 2;
+                const d = Math.hypot(px - cx, py - cy);
+
+                if (d < config.reach) {
+                // Steeper falloff (2.1) trims the outer grey edge slightly
+                const falloff = Math.pow(1 - d / config.reach, 2.1);
+                const idx = r * cols + c;
+                grid[idx].heat = Math.min(1, Math.max(grid[idx].heat, falloff * config.intensity));
+                }
+            }
+            }
+        }
+        }
+
+        window.addEventListener('pointermove', (e) => {
+        if (!mouse.active) {
+            mouse.prevX = e.clientX;
+            mouse.prevY = e.clientY;
+            mouse.active = true;
+        }
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        injectHeat(mouse.prevX, mouse.prevY, mouse.x, mouse.y);
+        mouse.prevX = mouse.x;
+        mouse.prevY = mouse.y;
+        });
+
+        window.addEventListener('pointerleave', () => {
+        mouse.active = false;
+        });
+
+        function animate(now) {
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        const decay = dt / config.trailLife;
+
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        ctx.font = `${config.cellSize - 3}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const cell = grid[idx];
+
+            if (cell.heat <= 0.01) {
+                cell.heat = 0;
+                continue;
+            }
+
+            const cx = c * config.cellSize + config.cellSize / 2;
+            const cy = r * config.cellSize + config.cellSize / 2;
+
+            // Map heat + subtle noise to character ramp
+            const noisyHeat = Math.min(1, Math.max(0, cell.heat + (cell.seed - 0.5) * 0.35));
+            const charIndex = Math.floor(noisyHeat * (config.chars.length - 1));
+            const char = config.chars[charIndex];
+
+            if (char !== ' ') {
+                const distToMouse = mouse.active ? Math.hypot(mouse.x - cx, mouse.y - cy) : Infinity;
+
+                // Color gradient: signal red right under pointer -> bright white -> cool gray
+                if (distToMouse < config.cellSize * 1.85) {
+                ctx.fillStyle = config.signalColor;
+                ctx.globalAlpha = 1;
+                } else if (cell.heat > 0.38) { // Lowered from 0.65 to expand the white core
+                ctx.fillStyle = config.hotColor;
+                ctx.globalAlpha = Math.min(1, cell.heat * 1.25);
+                } else {
+                ctx.fillStyle = config.coolColor;
+                ctx.globalAlpha = cell.heat * 1.5;
+                }
+
+
+                ctx.fillText(char, cx, cy);
+            }
+
+            // Cool down cell
+            cell.heat = Math.max(0, cell.heat - decay);
+            }
+        }
+
+        // Draw live coordinate readout near cursor
+        if (config.showCoordinates && mouse.active) {
+            const padX = String(Math.round(mouse.x)).padStart(4, '0');
+            const padY = String(Math.round(mouse.y)).padStart(4, '0');
+            const label = `x ${padX}  y ${padY}`;
+
+            ctx.globalAlpha = 0.85;
+            ctx.font = `11px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#a3a3a3';
+            ctx.fillText(label, mouse.x + 16, mouse.y + 22);
+        }
+
+        requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        requestAnimationFrame(animate);
     </script>
 
 </body>
